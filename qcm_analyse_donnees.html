@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM Entraînement - Analyse de Données Sportives</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-border: #16a34a;
+            --success-text: #15803d;
+            --error-bg: #fee2e2;
+            --error-border: #dc2626;
+            --error-text: #b91c1c;
+            --warn-bg: #fef9c3;
+            --warn-border: #ca8a04;
+            --warn-text: #a16207;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        header {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.5rem;
+            color: var(--text);
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        select, button {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        select {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+        }
+        button.btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+        button.btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        button.btn-secondary {
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        button.btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #1e40af;
+        }
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+        .q-num {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .q-type {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .type-single {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .type-multi {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .q-text {
+            font-size: 1.08rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .option-label input {
+            margin-top: 4px;
+            transform: scale(1.15);
+            cursor: pointer;
+        }
+        .option-label.correct-ans {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+            font-weight: 600;
+        }
+        .option-label.wrong-ans {
+            background: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+        .option-label.missed-ans {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+            font-weight: 600;
+        }
+        .q-actions {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-check {
+            padding: 7px 14px;
+            font-size: 0.88rem;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            border-radius: 6px;
+        }
+        .btn-check:hover {
+            background: #e2e8f0;
+        }
+        .feedback {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .feedback.show {
+            display: block;
+        }
+        .feedback.ok {
+            background: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+        }
+        .feedback.ko {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+        }
+        .footer-actions {
+            position: sticky;
+            bottom: 16px;
+            background: var(--card);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        #global-score {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>QCM d'Entraînement — Analyse de Données Sportives</h1>
+        <div class="subtitle">Banque complète de <strong>85 questions</strong> (fichier + ajouts photos) avec mélange aléatoire des questions et des choix de réponse.</div>
+        <div class="controls">
+            <label for="quiz-size"><strong>Nombre de questions :</strong></label>
+            <select id="quiz-size">
+                <option value="15">15 questions (Rapide)</option>
+                <option value="20" selected>20 questions (Entraînement)</option>
+                <option value="50">50 questions (Format Examen)</option>
+                <option value="all">Toutes les questions (85)</option>
+            </select>
+            <button class="btn-primary" onclick="startQuiz()">Nouveau tirage aléatoire</button>
+            <button class="btn-secondary" onclick="gradeAll()">Tout corriger</button>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <span id="progress-text">Questions affichées : 20</span>
+        <span id="live-score">Score actuel : 0 / 20</span>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="footer-actions">
+        <div id="global-score">Réponds aux questions puis clique sur « Tout corriger »</div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-primary" onclick="gradeAll()">Tout corriger</button>
+            <button class="btn-secondary" onclick="startQuiz(); window.scrollTo({top: 0, behavior: 'smooth'});">Recommencer (nouveau tirage)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const QUESTIONS_DB = [{"q": "Une variable de sprint est renommée sans modification du protocole. Quelle pratique protège le mieux la comparabilité historique ?", "options": ["Conserver un dictionnaire des variables et des versions", "Supprimer les anciennes valeurs pour uniformiser le tableau", "Ne conserver que les observations finales", "Remplacer toutes les unités par des pourcentages"], "correct": [0], "multiple": false, "explanation": "Un dictionnaire des variables et un suivi des versions permettent de relier l'ancien et le nouveau nom sans perdre l'historique ni altérer les données."}, {"q": "On observe que les sportifs les plus performants dorment davantage. L’entraîneur conclut que la performance entraîne un meilleur sommeil, sans autre argument. Quelle faiblesse est centrale ?", "options": ["La direction causale n’est pas établie.", "La direction causale peut être déduite du coefficient de corrélation.", "La performance et le sommeil doivent obligatoirement être mesurés sur des échelles identiques.", "Une mesure répétée suffit à identifier la direction de l’effet."], "correct": [0], "multiple": false, "explanation": "Une corrélation ou observation transversale ne permet pas d'établir le sens de la causalité (le sommeil peut améliorer la performance, ou un facteur tiers peut expliquer les deux)."}, {"q": "Une équipe compare vingt indicateurs et conserve un seul p faible. Quelles informations sont essentielles ?", "options": ["Les hypothèses annoncées avant l’analyse.", "La manière dont le résultat retenu a été sélectionné.", "Le nombre total de comparaisons.", "La présentation des seuls résultats favorables pour faciliter la lecture."], "correct": [0, 1, 2], "multiple": true, "explanation": "Face aux tests multiples (20 indicateurs), il est indispensable de connaître le nombre total de tests réalisés, les hypothèses a priori et le mode de sélection pour éviter le p-hacking."}, {"q": "Les résultats d’une étude sur des sportifs experts sont appliqués sans réserve à des débutants. Quelle limite doit être explicitée ?", "options": ["La généralisation à une population différente.", "La nature nécessairement continue de toutes les variables.", "L’identité du test statique avec celui de l’étude.", "La répétabilité automatique des observations."], "correct": [0], "multiple": false, "explanation": "La validité externe (généralisabilité) est limitée lorsque les caractéristiques de la population cible (débutants) diffèrent fortement de l'échantillon étudié (experts)."}, {"q": "Un test de force est employé pour estimer directement la prise de décision tactique. La faiblesse principale concerne :", "options": ["La validité.", "La répétabilité du résultat.", "La comparabilité du suivi temporel.", "L’équilibre des groupes initiaux."], "correct": [0], "multiple": false, "explanation": "La validité désigne l'adéquation entre ce que l'on mesure (la force) et ce que l'on prétend évaluer (la prise de décision tactique)."}, {"q": "Une enquête mesure le sommeil des sportifs sans savoir quelle décision elle doit éclairer. Quelle étape est prioritaire ?", "options": ["Problématique.", "Nettoyage.", "Analyse.", "Interprétation."], "correct": [0], "multiple": false, "explanation": "Définir la problématique et la décision visée est l'étape fondatrice avant toute collecte ou analyse de données."}, {"q": "Les athlètes sont évalués juste après une compétition puis au repos, et ces moments sont traités comme équivalents. Le problème relève d’abord de :", "options": ["Temporalité.", "Métrologie.", "Typologie.", "Décision."], "correct": [0], "multiple": false, "explanation": "Le moment du recueil (post-compétition vs repos) modifie l'état physiologique mesuré : c'est un enjeu de temporalité."}, {"q": "Le staff dispose d’un nombre de sprints par séance. Quelles précautions relèvent d’abord de la typologie et de la métrologie ?", "options": ["Définir ce qui est compté comme sprint.", "Vérifier le seuil de détection et les paramètres du capteur.", "Choisir la séance la plus intense avant de poser une question.", "Supposer qu'une donnée numérique est une mesure continue."], "correct": [0, 1], "multiple": true, "explanation": "Définir opérationnellement l'événement (typologie/définition) et vérifier les seuils et paramètres de mesure (métrologie) sont essentiels. Un décompte est une variable discrète, pas continue."}, {"q": "Quelles informations réduisent les risques d'une lecture sélective des résultats ?", "options": ["Présenter également les résultats non significatifs.", "Déclarer les comparaisons prévues avant de voir les résultats.", "Rendre explicite le nombre total de tests réalisés.", "Ne publier que les résultats faciles à expliquer."], "correct": [0, 1, 2], "multiple": true, "explanation": "La transparence sur l'ensemble des tests effectués, la pré-spécification des hypothèses et la publication des résultats nuls préviennent le biais de sélection."}, {"q": "Le staff dispose d'une vitesse de sprint reconstruite par un algorithme. Avant l'analyse, il découvre un réglage modifié entre deux séances. Où faut-il revenir ?", "options": ["À la production, pour examiner la comparabilité du protocole.", "À la décision, pour imposer une moyenne plus stable.", "À l'interprétation, sans toucher à la série.", "Au choix d'un test plus puissant."], "correct": [0], "multiple": false, "explanation": "Un changement de réglage algorithmique affecte la génération même de la donnée : il faut revenir à l'étape de production."}, {"q": "Un programme A est suivi par 10 sportifs et B par 10 autres, mais les groupes sont très différents au départ. Quelle conclusion est la plus rigoureuse ?", "options": ["Les résultats restent comparables, mais les différences initiales doivent être discutées ou prises en compte.", "La randomisation peut être déduite de l'égalité des effectifs.", "Le test t apparié est obligatoire.", "La comparaison est impossible quel que soit le plan."], "correct": [0], "multiple": false, "explanation": "Des groupes non équivalents au départ n'interdisent pas toute analyse, mais imposent de discuter ou d'ajuster statistiquement ces différences initiales (facteur de confusion)."}, {"q": "Le temps sur 20 mètres mesuré au centième de seconde est, par sa nature, une variable :", "options": ["Continue.", "Ordinale.", "Nominale.", "Discrète."], "correct": [0], "multiple": false, "explanation": "Le temps est une grandeur physique mesurable pouvant prendre n'importe quelle valeur réelle dans un intervalle : c'est une variable quantitative continue."}, {"q": "Un entraîneur affirme « la baisse de performance est due à la fatigue » avant toute confrontation. Quelle étape a été confondue avec une conclusion ?", "options": ["Hypothèses.", "Nettoyage.", "Décision.", "Stockage."], "correct": [0], "multiple": false, "explanation": "Une explication proposée a priori avant vérification empirique est une hypothèse, pas une conclusion démontrée."}, {"q": "Un staff recueille beaucoup d'indicateurs sans formuler la décision à laquelle ils servent. Quel risque est le mieux identifié ?", "options": ["La collecte peut produire une accumulation sans question opératoire.", "La multiplication des indicateurs réduit nécessairement le risque de biais de sélection.", "La multiplication des indicateurs permet de se passer d'hypothèses explicites.", "La quantité de données suffit à établir leur pertinence pour la décision."], "correct": [0], "multiple": false, "explanation": "Collecter sans problématique ni décision cible conduit à accumuler des données inutiles et augmente le risque de biais de pêche aux résultats."}, {"q": "Des doublons sont détectés après l'importation de séances. À quelle étape faut-il intervenir principalement ?", "options": ["Nettoyage.", "Stockage.", "Interprétation.", "Production."], "correct": [0], "multiple": false, "explanation": "La détection et le traitement des doublons, valeurs aberrantes ou manquantes relèvent de l'étape de nettoyage des données."}, {"q": "Un indicateur est répétable mais ne mesure pas la capacité visée. Que conclure ?", "options": ["La mesure peut être stable sans être valide.", "La stabilité démontre la sensibilité.", "Il suffit de répéter davantage.", "La répétabilité suffit à établir la validité."], "correct": [0], "multiple": false, "explanation": "La fidélité (répétabilité) est nécessaire mais non suffisante pour la validité : un instrument peut mesurer de façon très stable autre chose que la qualité ciblée."}, {"q": "Comment distinguer un changement pertinent d'une fluctuation habituelle ?", "options": ["Évaluer l'intérêt pratique du changement pour le sportif.", "Disposer d’une estimation de l’erreur ou de la variabilité habituelle.", "Répéter les mesures dans des conditions comparables.", "Comparer seulement le nombre de décimales de deux appareils."], "correct": [0, 1, 2], "multiple": true, "explanation": "Il faut confronter l'amplitude du changement au bruit de mesure/variabilité habituelle, dans des conditions standardisées, et juger de sa pertinence pratique."}, {"q": "Une équipe ne retient que les séances où sa méthode semble fonctionner. Quel biais domine ?", "options": ["Biais de sélection.", "Variabilité intra-individuelle.", "Causalité inversée.", "Erreur d'unité."], "correct": [0], "multiple": false, "explanation": "Trier et ne garder que les observations favorables constitue un biais de sélection (cherry-picking)."}, {"q": "Dans une étude avant/après chez les mêmes sujets, quelles données permettent de saisir la diversité des réponses ?", "options": ["La distribution des différences individuelles.", "Le tableau des deux mesures pour chaque sportif (tableau individuel des mesures).", "L’identification des sorties d’étude et des données manquantes.", "La seule différence entre les moyennes."], "correct": [0, 1, 2], "multiple": true, "explanation": "La moyenne masque les trajectoires individuelles : il faut observer les données appariées individuelles, la distribution des écarts et les abandons."}, {"q": "Les athlètes pour lesquels le programme échoue abandonnent l'étude. Quelle menace principale apparaît ?", "options": ["Biais de sélection.", "Causalité inversée.", "Erreur d'étalonnage.", "Confusion par l'instrument."], "correct": [0], "multiple": false, "explanation": "L'attrition sélective (abandon des non-répondeurs ou blessés) crée un biais de sélection (biais du survivant) qui surestime artificiellement l'efficacité du programme."}, {"q": "La valeur d’un indicateur augmente, mais le sportif rapporte un contexte de maladie. Quel raisonnement est préférable ?", "options": ["Replacer l’indicateur dans le contexte et examiner des explications concurrentes.", "Interpréter la valeur uniquement par le protocole prévu.", "Remplacer toutes les valeurs manquantes par zéro.", "Abandonner toute quantification."], "correct": [0], "multiple": false, "explanation": "Une donnée chiffrée n'a de sens que replacée dans son contexte biologique et clinique, en envisageant d'autres causes (ici une infection)."}, {"q": "Un test donne des résultats très proches mais ne renseigne pas la capacité annoncée. Quelle propriété principalement absente est la :", "options": ["Validité.", "Répétabilité.", "Stabilité apparente.", "Précision d’affichage."], "correct": [0], "multiple": false, "explanation": "Le test est fidèle (résultats proches) mais manque de validité (il ne renseigne pas la capacité visée)."}, {"q": "Le staff choisit une ANOVA avant de vérifier les variables. Quelle étape est engagée trop tôt ?", "options": ["Analyse.", "Décision.", "Hypothèses.", "Stockage."], "correct": [0], "multiple": false, "explanation": "Le choix du test statistique appartient à l'analyse, qui ne doit intervenir qu'après la vérification de la nature et de la qualité des variables."}, {"q": "Des données ordinales sont recueillies auprès de deux groupes distincts. Quelle affirmation est la plus prudente ?", "options": ["Une analyse basée sur les rangs peut être envisagée, mais sa signification dépend des hypothèses.", "Le test t apparié est requis si les effectifs sont égaux.", "La moyenne ordinale a toujours une unité physique.", "Le χ² est nécessairement le seul test possible."], "correct": [0], "multiple": false, "explanation": "Pour comparer deux groupes indépendants sur une variable ordinale, un test non paramétrique sur les rangs (ex. Mann-Whitney) est adapté, sous réserve de vérifier les conditions d'interprétation."}, {"q": "Deux joueurs sont évalués sur des périodes différentes (3 jours contre 15 jours). Quelle précaution est centrale ?", "options": ["Harmoniser ou justifier les fenêtres temporelles.", "Transformer en pourcentage.", "Considérer les périodes comme équivalentes.", "Comparer uniquement les extrêmes."], "correct": [0], "multiple": false, "explanation": "Des agrégats calculés sur des fenêtres temporelles différentes ne sont pas directement comparables sans harmonisation ou justification."}, {"q": "Un fichier comporte des valeurs de vitesse sans date ni identifiant. Quelles conséquences sont directement méthodologiques ?", "options": ["Traçabilité et comparaisons longitudinales fragilisées.", "Il devient difficile d'associer deux mesures d'un même sportif.", "Les données manquantes doivent être assimilées à zéro.", "Le test statistique peut reconstituer l'identité des sportifs."], "correct": [0, 1], "multiple": true, "explanation": "Sans identifiant ni date, impossible de relier les mesures d'un même individu dans le temps ni d'assurer la traçabilité des observations."}, {"q": "Quels énoncés sont compatibles avec une lecture critique des données sportives ?", "options": ["Le choix de la fenêtre temporelle influence l'interprétation.", "Une mesure peut être répétable mais non valide pour la qualité visée.", "Une moyenne collective décrit nécessairement chaque sportif.", "Une association statistique suffit à démontrer la causalité."], "correct": [0, 1], "multiple": true, "explanation": "La fenêtre temporelle affecte les conclusions et la répétabilité ne garantit pas la validité. En revanche, une moyenne ne résume pas chaque individu et corrélation n'est pas causalité."}, {"q": "Pour apprécier la portée d'un changement chez un sportif, quelles informations sont utiles ?", "options": ["La variabilité attendue.", "La pertinence pratique.", "L'amplitude observée.", "La seule valeur p."], "correct": [0, 1, 2], "multiple": true, "explanation": "L'amplitude observée doit être mise en perspective avec la variabilité habituelle et l'importance pratique sur le terrain, bien au-delà de la seule p-value."}, {"q": "Quels risques posent les comparaisons avant/après lorsque des sportifs entrent ou sortent du collectif ?", "options": ["Un changement de moyenne peut traduire un effet de composition.", "Le suivi des présents aux deux dates permet de calculer leurs variations.", "L’absence d’une partie des sportifs peut rendre le bilan non représentatif.", "La différence de moyennes globales doit être appelée progrès individuel."], "correct": [0, 1, 2], "multiple": true, "explanation": "Les entrées/sorties modifient la structure du groupe (effet de composition) ; il faut analyser la cohorte appariée des présents aux deux temps et documenter les absents."}, {"q": "Deux appareils affichent le même nombre de décimales mais produisent des résultats différents. Quelle affirmation est la plus solide ?", "options": ["La précision affichée ne garantit pas l'accord.", "La corrélation suffit à démontrer l'accord.", "Même unité = appareils interchangeables.", "L'accord des moyennes suffit."], "correct": [0], "multiple": false, "explanation": "La résolution d'affichage (décimales) est indépendante de la justesse ou de la concordance entre deux instruments de mesure."}, {"q": "Une étude n'inclut que des sportifs volontaires d'un club. Quelle précaution relève de l’échantillon et de la population ?", "options": ["Discuter la représentativité des volontaires avant de généraliser à tous les sportifs.", "Conclure que les résultats valent pour toute population sportive.", "Considérer la sélection comme une forme de mesure répétée.", "Déduire la validité de la mesure du mode de recrutement."], "correct": [0], "multiple": false, "explanation": "Un échantillon de volontaires d'un seul club présente un biais d'autosélection limitant la généralisation à l'ensemble des sportifs."}, {"q": "Le nettoyage d'un fichier peut-il modifier une conclusion ?", "options": ["Oui, il doit être documenté.", "Oui, supprimer des valeurs extrêmes peut changer les résultats.", "Oui, coder une valeur manquante en zéro peut créer un effet artificiel.", "Non, un logiciel rend le nettoyage neutre."], "correct": [0, 1, 2], "multiple": true, "explanation": "Les choix de nettoyage (imputation par 0, exclusion d'outliers) influencent directement les statistiques et doivent être tracés et justifiés."}, {"q": "Un p de 0,03 est obtenu sur une corrélation entre fatigue et charge. Quelle inférence n’est pas justifiée par ce seul résultat ?", "options": ["La charge cause nécessairement la fatigue.", "Une association statistique est compatible avec les données.", "La force de l’association doit être examinée.", "La nature des variables doit être vérifiée."], "correct": [0], "multiple": false, "explanation": "Une p-value < 0,05 sur une corrélation indique une association statistique compatible avec les données, mais ne prouve jamais un lien de causalité."}, {"q": "Après l'analyse, le staff cherche à donner du sens aux résultats. À quelle étape passe-t-il ?", "options": ["Interprétation.", "Stockage.", "Production.", "Nettoyage."], "correct": [0], "multiple": false, "explanation": "Donner du sens aux chiffres en tenant compte du contexte et des limites méthodologiques constitue l'étape d'interprétation."}, {"q": "Le staff suppose que les sportifs fatigués courent moins, puis interprète tout faible kilométrage comme de la fatigue. Quel problème domine ?", "options": ["Un raisonnement de confirmation qui ne confronte pas les hypothèses.", "La temporalité de la production.", "Une attribution aléatoire des groupes.", "Une discordance d'unités."], "correct": [0], "multiple": false, "explanation": "Interpréter systématiquement un indicateur dans le sens de son hypothèse initiale sans tester d'autres explications (consignes tactiques, adversaire...) relève du biais/raisonnement de confirmation."}, {"q": "L'entraîneur écarte systématiquement les résultats qui contredisent sa conviction. Quel biais apparaît ?", "options": ["Biais de confirmation.", "Causalité inversée.", "Biais de non-réponse.", "Biais de publication."], "correct": [0], "multiple": false, "explanation": "Le biais de confirmation consiste à privilégier les informations qui valident ses croyances et à rejeter celles qui les infirment."}, {"q": "On classe « satisfait », « blessé », « remplaçant » comme niveaux croissants d'une même variable. Quelle famille est concernée ?", "options": ["Typologie.", "Temporalité.", "Métrologie.", "Décision."], "correct": [0], "multiple": false, "explanation": "Mélanger des catégories qualitatives sans ordre naturel comme s'il s'agissait d'une échelle ordinale est une erreur de typologie des variables."}, {"q": "Le staff constate une forte association entre fatigue et faible performance. Quelle démarche est méthodologiquement préférable ?", "options": ["Chercher la chronologie et d’éventuelles causes communes.", "Multiplier les tests jusqu’à obtenir une conclusion souhaitée.", "Supprimer les sportifs atypiques.", "En déduire immédiatement une causalité univoque."], "correct": [0], "multiple": false, "explanation": "Face à une association, il convient d'examiner la séquence temporelle (antériorité) et les facteurs de confusion (causes communes)."}, {"q": "Deux sportifs appariés réalisent chacun une modalité différente. Quelle organisation correspond à ce plan ?", "options": ["Groupes appariés entre individus différents.", "Groupes indépendants.", "Étude sans comparaison.", "Mesures répétées chez le même individu."], "correct": [0], "multiple": false, "explanation": "Chaque paire est constituée de deux sujets distincts jumelés sur des critères proches, recevant chacun une condition différente : ce sont des groupes appariés."}, {"q": "Une corrélation est étudiée entre deux rangs de qualité ressentie. Quel outil est envisageable ?", "options": ["Corrélation de Spearman.", "Test de McNemar.", "ANOVA indépendante.", "Régression linéaire sans vérification."], "correct": [0], "multiple": false, "explanation": "Le coefficient de corrélation de rangs de Spearman est l'outil adapté pour mesurer une relation monotone entre deux variables ordinales (rangs)."}, {"q": "Une variable EVA non renseignée est codée 0 alors que 0 signifie effort minimal. Quel problème apparaît ?", "options": ["La différence entre absence et valeur observée est perdue.", "Le codage préserve la distinction entre une mesure faible et une absence.", "Le remplacement par zéro peut faciliter les calculs sans modifier leur interprétation.", "La moyenne reste exploitable si l’on connaît le nombre de séances."], "correct": [0], "multiple": false, "explanation": "Remplacer une donnée manquante (NA) par 0 fusionne deux informations distinctes et fausse artificiellement la moyenne vers le bas."}, {"q": "Un entraînement montre un effet moyen positif sur un petit échantillon. Quel constat reste justifié ?", "options": ["L'estimation moyenne ne garantit ni généralisation ni uniformité.", "Les fluctuations deviennent négligeables.", "L'échantillon équivaut à la population.", "La moyenne s'applique à tous."], "correct": [0], "multiple": false, "explanation": "Une moyenne positive sur un petit groupe n'implique ni que tous les sportifs ont progressé (uniformité), ni que l'effet se reproduira à grande échelle (généralisation)."}, {"q": "Deux évaluateurs mesurent différemment la même performance malgré un protocole identique. Quelle dimension est concernée ?", "options": ["Fiabilité inter-évaluateurs (entre évaluateurs).", "Validité de contenu.", "Échantillonnage aléatoire.", "Paradoxe de Simpson."], "correct": [0], "multiple": false, "explanation": "La reproductibilité d'une mesure entre plusieurs observateurs sur un même sujet est la fiabilité inter-évaluateurs."}, {"q": "Une performance passe de 30 cm à 31 cm après entraînement. Quelles affirmations sont défendables ?", "options": ["+1 cm a été observé.", "L'attribution causale exige d'autres arguments.", "L'importance dépend du contexte.", "Le changement dépasse forcément l'erreur."], "correct": [0, 1, 2], "multiple": true, "explanation": "Le constat factuel (+1 cm) est vrai, mais son attribution au programme exige un groupe contrôle/des arguments supplémentaires et sa portée dépend du contexte et de l'erreur de mesure."}, {"q": "Un GPS indique une vitesse maximale de 32,74 km/h. Quelle première réserve est méthodologiquement prioritaire ?", "options": ["Il faut vérifier la façon dont la vitesse a été produite et sa variabilité.", "L’indicateur peut être interprété sans connaître les conditions du test.", "La valeur est nécessairement plus informative qu'un ressenti.", "La précision affichée garantit une faible erreur de mesure."], "correct": [0], "multiple": false, "explanation": "Avant d'interpréter un chiffre brut à deux décimales, il faut vérifier les conditions de production de la donnée (filtrage GPS, lissage, erreur de mesure)."}, {"q": "Dans un avant/après complet des mêmes sportifs, quelle égalité est correcte ?", "options": ["La moyenne des différences individuelles égale la différence des moyennes.", "La médiane des différences égale toujours la différence des médianes.", "Les différences individuelles sont toutes égales à l’évolution moyenne.", "Les écarts-types sont nécessairement identiques."], "correct": [0], "multiple": false, "explanation": "Par linéarité de la moyenne, sur un échantillon strictement apparié sans données manquantes, la moyenne des écarts individuels est égale à la différence des moyennes."}, {"q": "Pour choisir une analyse avant JASP, quelles questions sont indispensables ?", "options": ["Que cherche-t-on à savoir ?", "Comment les observations sont-elles liées ?", "Quelle est la nature des variables ?", "Quelle comparaison est prévue entre les observations ?"], "correct": [0, 1, 2, 3], "multiple": true, "explanation": "Le choix d'un test statistique repose systématiquement sur la question posée, le plan d'expérience (indépendant vs apparié), la nature des variables et le type de comparaison."}, {"q": "Une variation de 4 % est observée. Quels éléments déterminent sa portée pour une décision d’entraînement ?", "options": ["Les conséquences concrètes d’un tel écart dans la discipline.", "Les conditions de recueil des deux mesures.", "Le niveau de variabilité habituel de l’individu.", "Le fait que le pourcentage soit écrit avec deux décimales."], "correct": [0, 1, 2], "multiple": true, "explanation": "La portée décisionnelle dépend de la comparabilité des conditions de mesure, de la variabilité habituelle (rapport signal/bruit) et de l'enjeu pratique dans la discipline."}, {"q": "Un groupe de huit sportifs montre quatre progrès et quatre régressions, moyenne inchangée. Quelle conclusion est justifiée ?", "options": ["La moyenne ne révèle pas l’hétérogénéité des réponses.", "La moyenne suffit à caractériser la direction des variations individuelles.", "La méthode échoue chez tous.", "Aucun sportif n’a changé."], "correct": [0], "multiple": false, "explanation": "Des évolutions opposées s'annulent dans le calcul de la moyenne, masquant la diversité des réponses individuelles."}, {"q": "Après un résultat inattendu, quels retours en arrière sont méthodologiquement justifiés ?", "options": ["Vérifier si le protocole a changé.", "Contrôler les unités et les éventuels doublons.", "Reformuler la problématique si elle était trop large.", "Effacer les valeurs qui contredisent l’hypothèse."], "correct": [0, 1, 2], "multiple": true, "explanation": "Un résultat surprenant invite à vérifier l'intégrité des données (protocole, unités, nettoyage) et la clarté de la question, mais jamais à supprimer les données gênantes."}, {"q": "Le staff veut décider de réduire une séance après une variation habituelle. Il n’a pas défini de seuil d’action ou de suivi. Quelle famille manque surtout ?", "options": ["Décision.", "Typologie.", "Temporalité.", "Métrologie."], "correct": [0], "multiple": false, "explanation": "L'absence de critères d'action explicites (seuils de déclenchement, règles de régulation) relève de la famille Décision."}, {"q": "Une revue ne trouve aucune étude montrant l’absence d’effet alors que plusieurs essais négatifs n’ont pas été publiés. Quelle incertitude demeure ?", "options": ["La littérature accessible peut surestimer la fréquence des effets favorables.", "L’absence de publication indique que les effets étudiés étaient trop faibles pour être pertinents.", "L’hétérogénéité des protocoles publiés ne joue aucun rôle dans la synthèse.", "La taille des échantillons publiés devient automatiquement suffisante."], "correct": [0], "multiple": false, "explanation": "C'est l'effet tiroir (biais de publication) : si les études négatives restent non publiées, la littérature visible exagère l'efficacité réelle."}, {"q": "Une progression moyenne de 1 cm apparaît au saut vertical. Quelles questions restent nécessaires ?", "options": ["Les sportifs ont-ils tous évolué de la même façon ?", "Quelle est l’importance pratique d’un centimètre dans ce contexte ?", "Quelle est la variabilité habituelle du test ?", "La hausse de la moyenne prouve-t-elle l’intervention sans groupe de comparaison ?"], "correct": [0, 1, 2, 3], "multiple": true, "explanation": "Toutes ces questions sont pertinentes pour évaluer l'hétérogénéité, l'erreur de mesure, l'intérêt pratique et l'imputabilité causale de ce +1 cm."}, {"q": "Deux groupes indépendants sont comparés sur une vitesse mesurée. Quel test est envisageable si les hypothèses sont satisfaites ?", "options": ["Test t indépendant ou Welch.", "McNemar.", "Friedman.", "Test t apparié."], "correct": [0], "multiple": false, "explanation": "Pour comparer les moyennes d'une variable quantitative continue entre deux groupes indépendants, on utilise le test t de Student indépendant ou le test de Welch."}, {"q": "Deux logiciels fournissent la même vitesse moyenne à partir d’une séance. Lequel des éléments permet de juger leur comparabilité ?", "options": ["L’accord des règles de calcul, des unités et des conditions de recueil.", "Le nombre de mesures enregistré, sans autre information.", "Le seul coefficient de corrélation entre les résultats.", "La similitude du classement des joueurs seulement."], "correct": [0], "multiple": false, "explanation": "Deux logiciels ne sont comparables que s'ils utilisent les mêmes définitions algorithmes/règles de calcul, unités et données d'entrée."}, {"q": "Une étude observe une variation sans comparaison crédible et conclut que le programme en est la cause. Quelle critique est prioritaire ?", "options": ["Le raisonnement confond observation d’un changement et attribution causale.", "L’amélioration moyenne suffit lorsque les conditions sont restées semblables.", "La variation observée ne doit pas être décrite tant que la causalité n’est pas établie.", "La répétition du test garantit l’absence de facteur de confusion."], "correct": [0], "multiple": false, "explanation": "Observer un changement pré/post sans groupe témoin ne permet pas d'attribuer ce changement au programme (effet temps, apprentissage, régression vers la moyenne)."}, {"q": "Un programme paraît meilleur seulement parce que ses participants sont initialement plus expérimentés. Quel problème domine ?", "options": ["Biais de confusion lié au niveau initial.", "Biais de sélection des publications.", "Biais de non-réponse au questionnaire.", "Fluctuation aléatoire des performances."], "correct": [0], "multiple": false, "explanation": "L'expérience initiale est associée à la fois au groupe et à la performance : c'est un facteur de confusion."}, {"q": "Un sportif présente un résultat exceptionnel un jour donné. Quelle démarche évite le mieux une décision prématurée ?", "options": ["Comparer à son historique individuel et vérifier les conditions du recueil.", "Comparer uniquement à la meilleure performance du groupe.", "Calculer un indicateur supplémentaire sans revoir le protocole.", "Interpréter le résultat comme un nouveau niveau stable."], "correct": [0], "multiple": false, "explanation": "Face à une valeur extrême ponctuelle, il faut vérifier l'absence d'artefact de mesure et la situer par rapport à la variabilité habituelle de l'individu."}, {"q": "Pourquoi la différence des moyennes avant/après peut-elle être insuffisante ?", "options": ["En cas de changement de composition, elle peut intégrer un effet de sélection.", "Elle peut masquer des trajectoires individuelles divergentes.", "Avec les mêmes sujets complets, elle est algébriquement égale à la moyenne des différences individuelles.", "Elle prouve systématiquement l’effet causal du programme."], "correct": [0, 1, 2], "multiple": true, "explanation": "Elle peut masquer des réponses hétérogènes et intégrer un effet de composition si l'effectif change ; par ailleurs, sur sujets complets, elle équivaut bien à la moyenne des écarts individuels (sans prouver la causalité)."}, {"q": "Une base contient les données de deux athlètes sous un identifiant unique. Quelle est la première conséquence ?", "options": ["Une perte de traçabilité qui menace les analyses individuelles.", "La possibilité de comparer directement leurs progrès comme un seul sujet.", "Une augmentation certaine de l’effectif.", "Une preuve de causalité inversée."], "correct": [0], "multiple": false, "explanation": "La collision d'identifiants mélange les mesures de deux individus distincts, rendant le suivi longitudinal individuel invalide."}, {"q": "On évalue le succès d’une intervention à partir du seul nombre de séances réalisées. Quel point est le plus discutable ?", "options": ["Le nombre de séances n’est pas forcément valide comme indicateur des adaptations recherchées.", "Le nombre de séances est une variable non quantifiable.", "La collecte longitudinale est impossible.", "Une variable discrète peut être traitée comme un indicateur de performance sans en discuter la validité."], "correct": [0], "multiple": false, "explanation": "Le volume de présence (nombre de séances) mesure l'assiduité, pas l'adaptation physiologique ou la performance : c'est un problème de validité de l'indicateur."}, {"q": "Avant de comparer deux programmes, l’entraîneur précise ce qu’il entend par « meilleure récupération ». Il travaille surtout la :", "options": ["Problématique.", "Analyse.", "Décision.", "Hypothèses."], "correct": [0], "multiple": false, "explanation": "Définir et opérationnaliser les concepts clés de la question de recherche fait partie de la construction de la problématique."}, {"q": "On compare trois séances évaluées par les mêmes sportifs sur une échelle ordinale. Quel test est envisageable pour ces observations dépendantes ?", "options": ["Friedman.", "Kruskal-Wallis sans tenir compte du plan.", "Chi2 d’indépendance.", "Test t indépendant."], "correct": [0], "multiple": false, "explanation": "Le test de Friedman est l'équivalent non paramétrique de l'ANOVA à mesures répétées, adapté à 3 conditions ou plus mesurées sur les mêmes sujets avec une variable ordinale."}, {"q": "Le staff examine plusieurs causes concurrentes d’un même changement de forme. Quelle étape travaille-t-il prioritairement ?", "options": ["Hypothèse.", "Décision.", "Analyse.", "Stockage."], "correct": [0], "multiple": false, "explanation": "Formuler et mettre en concurrence différentes explications possibles d'un phénomène relève de l'élaboration des hypothèses."}, {"q": "Les sportifs qui récupèrent mieux s’entraînent davantage, mais on conclut que s’entraîner davantage améliore forcément la récupération. Le problème est :", "options": ["Direction causale non établie.", "Biais du survivant uniquement.", "Changement de protocole.", "Biais de publication."], "correct": [0], "multiple": false, "explanation": "Inverser la cause et l'effet à partir d'une simple covariation illustre le problème de direction causale non établie (causalité inversée)."}, {"q": "Un entraîneur construit un indicateur composite. Quelles questions doivent précéder son interprétation ?", "options": ["Quels coefficients ou normalisations modifient le poids des composantes ?", "Les données sont-elles comparables entre dates ?", "Les composantes renseignent-elles le phénomène visé ?", "L’indicateur est-il corrélé à lui-même au cours du temps ?"], "correct": [0, 1, 2], "multiple": true, "explanation": "Un score composite dépend de la validité de ses composantes, de leur pondération/normalisation et de la comparabilité temporelle des recueils."}, {"q": "Quelles pratiques améliorent effectivement la traçabilité d’une donnée ?", "options": ["Conserver la source et les réglages essentiels de mesure.", "Documenter les versions de protocole.", "Conserver l’unité, la date et l’identifiant du sportif.", "Remplacer les observations absentes par une valeur plausible."], "correct": [0, 1, 2], "multiple": true, "explanation": "La traçabilité exige des métadonnées complètes (qui, quand, quelle unité, quel outil/version de protocole), jamais l'imputation silencieuse de données manquantes."}, {"q": "Un bilan exclut les sportifs blessés en cours d’intervention et ne présente que ceux ayant terminé. Quel biais faut-il discuter ?", "options": ["Biais de sélection.", "Absence de VD.", "Biais de publication.", "Biais de mesure."], "correct": [0], "multiple": false, "explanation": "N'analyser que ceux qui ont terminé le protocole (analyse per-protocole sans les blessés) introduit un biais de sélection majeur."}, {"q": "Deux groupes ont une moyenne de détente identique, mais des distributions différentes. Que faut-il examiner ?", "options": ["La dispersion et les observations individuelles.", "La différence de médianes sans autre information.", "L’unité de mesure et la stabilité de la moyenne.", "La seule moyenne suffit."], "correct": [0], "multiple": false, "explanation": "Deux distributions très différentes (ex. bimodale vs homogène) peuvent avoir la même moyenne : il faut examiner la dispersion et les valeurs individuelles."}, {"q": "Le groupe final n’a pas exactement les mêmes sportifs que le groupe initial. Quelles conclusions sont correctes ?", "options": ["On peut calculer les variations individuelles des sportifs présents aux deux temps.", "L’évolution moyenne des sportifs présents aux deux dates n’est pas nécessairement la différence des moyennes globales.", "La différence des moyennes peut refléter la composition du collectif.", "Tous les nouveaux entrants ont progressé."], "correct": [0, 1, 2], "multiple": true, "explanation": "Quand le collectif change, la différence des moyennes globales mélange évolution réelle et effet de composition ; seule l'analyse des sujets présents aux deux temps mesure le changement intra-individuel."}, {"q": "Une moyenne de charge augmente de 15 % dans l’équipe. Que peut-on conclure sans autre information ?", "options": ["La moyenne du collectif considéré a augmenté, sans préciser les trajectoires individuelles.", "L’entraînement a été plus efficace.", "Chaque joueur a augmenté sa charge.", "La médiane a nécessairement augmenté."], "correct": [0], "multiple": false, "explanation": "Une hausse de la moyenne indique uniquement une augmentation de la somme/moyenne globale sur le groupe considéré, sans renseigner sur la répartition individuelle ni sur l'efficacité."}, {"q": "Une corrélation positive est obtenue entre entraînement et performance. Quelle étape consiste à en discuter la portée, les limites et les mécanismes possibles ?", "options": ["Interprétation.", "Nettoyage.", "Production.", "Stockage."], "correct": [0], "multiple": false, "explanation": "La discussion de la portée, des mécanismes sous-jacents et des limites méthodologiques constitue l'étape d'interprétation."}, {"q": "Au test final, trois sportifs absents étaient les moins performants au départ. Quelles précautions sont justifiées ?", "options": ["Discuter un effet de composition / d’attrition.", "Comparer les individus réellement suivis aux deux temps.", "Documenter les absences.", "Présumer que la moyenne finale estime leur progrès."], "correct": [0, 1, 2], "multiple": true, "explanation": "Le départ des moins performants tire artificiellement la moyenne finale vers le haut (attrition sélective) : il faut documenter ces absences, discuter l'effet de composition et analyser la cohorte suivie aux deux temps."}, {"q": "Des résultats favorables sont plus souvent publiés que les résultats nuls. Quel biais est évoqué ?", "options": ["Biais de publication.", "Biais de rappel temporel.", "Biais de confusion.", "Biais de mesure répétée."], "correct": [0], "multiple": false, "explanation": "La publication préférentielle des résultats statistiquement significatifs ou positifs au détriment des résultats nuls est le biais de publication."}, {"q": "On code les postes 1, 2 et 3 puis on calcule leur moyenne pour décrire « le poste moyen ». Quelle famille faut-il d’abord questionner ?", "options": ["Typologie.", "Métrologie.", "Temporalité.", "Décision."], "correct": [0], "multiple": false, "explanation": "Un poste de jeu est une variable qualitative nominale : calculer une moyenne sur des codes arbitraires n'a aucun sens (erreur de typologie)."}, {"q": "Le même sportif réalise trois sauts identiques dans des conditions identiques avec des scores très proches. On étudie d’abord la :", "options": ["Répétabilité.", "Causalité.", "Validité.", "Généralisabilité."], "correct": [0], "multiple": false, "explanation": "La proximité de mesures répétées effectuées sur le même sujet dans des conditions identiques définit la répétabilité (fidélité intra-séance)."}, {"q": "Dans une comparaison de deux programmes, la « méthode suivie » joue principalement le rôle de :", "options": ["Variable indépendante / facteur", "Erreur de mesure", "Variable dépendante", "Valeur manquante"], "correct": [0], "multiple": false, "explanation": "La méthode d'entraînement manipulée ou comparée entre les groupes est le facteur étudié, c'est-à-dire la variable indépendante (VI)."}, {"q": "Quelles procédures peuvent limiter la confusion dans une comparaison de méthodes ?", "options": ["Répartir aléatoirement les sportifs si le plan le permet.", "Mesurer les autres changements concomitants.", "Documenter et considérer les différences initiales pertinentes.", "Éliminer après coup tous les sportifs qui ne répondent pas comme prévu."], "correct": [0, 1, 2], "multiple": true, "explanation": "La randomisation, le contrôle des covariables initiales et le suivi des facteurs concomitants limitent les facteurs de confusion. Éliminer les non-répondeurs introduit un biais de sélection."}, {"q": "Les mêmes athlètes réalisent plusieurs essais. Les scores varient davantage lors d’une seconde journée. Que faut-il éviter ?", "options": ["Attribuer automatiquement toute la variabilité à un changement de capacité.", "Distinguer fluctuations et transformations.", "Documenter les conditions de passation.", "Examiner la variabilité jour à jour."], "correct": [0], "multiple": false, "explanation": "Une variation d'un jour à l'autre peut refléter le bruit biologique ou les conditions de passation plutôt qu'une réelle transformation de la capacité."}, {"q": "En cas de désaccord entre les membres du staff sur la signification d’une hausse d’effort, quel point doit être clarifié avant de multiplier les mesures ?", "options": ["La question d’entraînement précise à laquelle chacun veut répondre.", "La nomenclature des variables communes aux différents capteurs.", "La moyenne des perceptions recueillies avant la séance.", "Le test statistique disponible par défaut."], "correct": [0], "multiple": false, "explanation": "Avant d'ajouter des capteurs ou des mesures, il faut aligner l'équipe sur la problématique et la question précise d'entraînement."}, {"q": "Sur 40 tests, le staff ne rapporte que les deux résultats significatifs. Le problème principal est :", "options": ["Tests multiples et sélection des résultats", "Biais de confirmation uniquement", "Validité de construit", "Appariement des observations"], "correct": [0], "multiple": false, "explanation": "Multiplier les tests augmente mécaniquement le risque de faux positifs (inflation du risque alpha), et ne présenter que ceux qui sortent constitue une sélection des résultats."}, {"q": "Une moyenne s’améliore mais l’écart-type augmente nettement. Quelle lecture est préférable ?", "options": ["Le progrès moyen peut s’accompagner d’une hétérogénéité accrue.", "L’écart-type signifie nécessairement une erreur de calcul.", "Tous les sportifs progressent avec la même amplitude.", "Le changement de dispersion prouve que la moyenne ne reflète aucun sportif."], "correct": [0], "multiple": false, "explanation": "Une hausse de l'écart-type indique que les individus répondent de manière plus dispersée (certains progressent beaucoup, d'autres stagnent ou régressent)."}, {"q": "Les postes de jeu sont codés 1 à 4. Quelle nature de variable faut-il conserver ?", "options": ["Nominale", "Discrète", "Ordinale", "Continue"], "correct": [0], "multiple": false, "explanation": "Les chiffres 1 à 4 ne sont que des étiquettes de catégories sans hiérarchie numérique : la variable reste nominale."}, {"q": "Une mesure de satisfaction « faible, moyenne, élevée » est principalement :", "options": ["Ordinale", "Continue", "Nominale", "Discrète"], "correct": [0], "multiple": false, "explanation": "Les modalités « faible, moyenne, élevée » sont ordonnées hiérarchiquement sans que l'écart entre elles soit nécessairement constant : c'est une variable ordinale."}, {"q": "Une différence observée est petite par rapport aux fluctuations habituelles des essais. La prudence relève principalement de :", "options": ["L’incertitude de mesure", "La codification nominale", "La causalité inversée", "La validité externe uniquement"], "correct": [0], "multiple": false, "explanation": "Lorsque l'écart observé est inférieur ou proche de la variabilité habituelle des essais, il est noyé dans l'incertitude de mesure (bruit)."}];
+
+let currentQuestions = [];
+
+function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function startQuiz() {
+    const sizeVal = document.getElementById("quiz-size").value;
+    const shuffledDB = shuffle(QUESTIONS_DB);
+    const count = sizeVal === "all" ? shuffledDB.length : Math.min(parseInt(sizeVal, 10), shuffledDB.length);
+
+    currentQuestions = shuffledDB.slice(0, count).map((item, idx) => {
+        const indexedOptions = item.options.map((text, optIdx) => ({
+            text,
+            isCorrect: item.correct.includes(optIdx)
+        }));
+        return {
+            id: idx,
+            q: item.q,
+            multiple: item.multiple,
+            explanation: item.explanation,
+            options: shuffle(indexedOptions),
+            graded: false,
+            isUserCorrect: false
+        };
+    });
+
+    renderQuiz();
+    updateScoreDisplay();
+    document.getElementById("global-score").textContent = "Réponds aux questions puis clique sur « Tout corriger »";
+}
+
+function renderQuiz() {
+    const container = document.getElementById("quiz-container");
+    container.innerHTML = "";
+
+    currentQuestions.forEach((qObj, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${qIdx}`;
+
+        const inputType = qObj.multiple ? "checkbox" : "radio";
+        const typeBadge = qObj.multiple
+            ? `<span class="q-type type-multi">Réponses multiples</span>`
+            : `<span class="q-type type-single">Réponse unique</span>`;
+
+        let optionsHtml = "";
+        qObj.options.forEach((opt, optIdx) => {
+            optionsHtml += `
+                <label class="option-label" id="label-${qIdx}-${optIdx}">
+                    <input type="${inputType}" name="q-${qIdx}" value="${optIdx}">
+                    <span>${opt.text}</span>
+                </label>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="q-header">
+                <span class="q-num">Question ${qIdx + 1} / ${currentQuestions.length}</span>
+                ${typeBadge}
+            </div>
+            <div class="q-text">${qObj.q}</div>
+            <div class="options-list">${optionsHtml}</div>
+            <div class="q-actions">
+                <button class="btn-check" onclick="gradeQuestion(${qIdx})">Vérifier cette question</button>
+            </div>
+            <div class="feedback" id="feedback-${qIdx}"></div>
+        `;
+
+        container.appendChild(card);
+    });
+
+    document.getElementById("progress-text").textContent = `Questions affichées : ${currentQuestions.length}`;
+}
+
+function gradeQuestion(qIdx) {
+    const qObj = currentQuestions[qIdx];
+    const inputs = document.querySelectorAll(`input[name="q-${qIdx}"]`);
+    let allMatch = true;
+    let anyChecked = false;
+
+    inputs.forEach((input, optIdx) => {
+        const label = document.getElementById(`label-${qIdx}-${optIdx}`);
+        label.classList.remove("correct-ans", "wrong-ans", "missed-ans");
+
+        const isCorrect = qObj.options[optIdx].isCorrect;
+        const isChecked = input.checked;
+        if (isChecked) anyChecked = true;
+
+        if (isChecked && isCorrect) {
+            label.classList.add("correct-ans");
+        } else if (isChecked && !isCorrect) {
+            label.classList.add("wrong-ans");
+            allMatch = false;
+        } else if (!isChecked && isCorrect) {
+            label.classList.add("missed-ans");
+            allMatch = false;
+        }
+    });
+
+    qObj.graded = true;
+    qObj.isUserCorrect = allMatch && anyChecked;
+
+    const fb = document.getElementById(`feedback-${qIdx}`);
+    fb.className = `feedback show ${qObj.isUserCorrect ? "ok" : "ko"}`;
+    const statusTitle = qObj.isUserCorrect ? "Bonne réponse !" : "Réponse incorrecte ou incomplète.";
+    fb.innerHTML = `<strong>${statusTitle}</strong> ${qObj.explanation}`;
+
+    updateScoreDisplay();
+}
+
+function gradeAll() {
+    currentQuestions.forEach((_, idx) => gradeQuestion(idx));
+    const score = currentQuestions.filter(q => q.isUserCorrect).length;
+    const total = currentQuestions.length;
+    const note20 = ((score / total) * 20).toFixed(2);
+    const note12 = ((score / total) * 12).toFixed(2);
+    document.getElementById("global-score").innerHTML =
+        `Résultat final : <span style="color:#2563eb">${score} / ${total}</span> (${note20} / 20 — soit ${note12} / 12)`;
+}
+
+function updateScoreDisplay() {
+    const score = currentQuestions.filter(q => q.isUserCorrect).length;
+    document.getElementById("live-score").textContent = `Score actuel : ${score} / ${currentQuestions.length}`;
+}
+
+// Initialisation au chargement
+startQuiz();
+</script>
+</body>
+</html>
